@@ -3,6 +3,7 @@ import express, {
   type Response,
   type Application,
 } from "express";
+import Database from "better-sqlite3";
 const app: Application = express();
 import swaggerUi from "swagger-ui-express";
 import swaggerDocument from "../openapi.json" with { type: "json" };
@@ -10,29 +11,29 @@ app.use(express.json());
 
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-type Task = {
-  id: number;
-  title: string;
-  done: boolean;
-};
+const db = new Database("src/tasks.db");
 
-const tasks: Task[] = [
-  {
-    id: 1,
-    title: "Learn Express",
-    done: true,
-  },
-  {
-    id: 2,
-    title: "Learn TypeScript",
-    done: false,
-  },
-  {
-    id: 3,
-    title: "Build a Todo API",
-    done: false,
-  },
-];
+db.exec(`
+  CREATE TABLE IF NOT EXISTS tasks (
+    id INTEGER PRIMARY KEY,
+    title TEXT,
+    done BOOLEAN
+  );
+`);
+
+const row = db
+  .prepare("SELECT COUNT(*) AS count FROM tasks")
+  .get() as { count: number };
+
+if (row.count === 0) {
+  const insert = db.prepare(
+    "INSERT INTO tasks (title, done) VALUES (?, ?)"
+  );
+
+  insert.run("Learn Express", 1);
+  insert.run("Learn TypeScript", 0);
+  insert.run("Build REST API", 0);
+}
 
 app.get("/", (req: Request, res: Response): void => {
   res.status(200).json({
