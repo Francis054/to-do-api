@@ -38,8 +38,11 @@ export const getTasksById = (req: Request, res: Response) => {
 export const createTask = (req: Request, res: Response) => {
   const { title, done } = req.body;
 
-  if (title == '' || done == '') {
-    return res.status(400).json('Title and Done is required');
+  if (!title || !done) {
+    res.status(400).json({
+      message: 'Title and Done are required',
+    });
+    return;
   }
 
   const task = tasksRepository.createTask(title, done);
@@ -48,61 +51,27 @@ export const createTask = (req: Request, res: Response) => {
   });
 };
 
-//   export const createTasksById = (req: Request, res: Response) => {
-//     const title: string = req.body.title;
+export const updateTasksById = (req: Request, res: Response): void => {
+  const id = Number(req.params.id);
 
-//     if (title == '') {
-//       res.status(400).json('title is empty');
-//       return;
-//     }
+  const { title, done } = req.body;
 
-//     const newTask: Task = {
-//       id: tasks.length + 1,
-//       title,
-//       done: false,
-//     };
-//     tasks.push(newTask);
-//     res.status(201).json(newTask);
-//   };
+  if (!title || !done) {
+    res.status(400).json({
+      message: 'Title and Done are required',
+    });
+    return;
+  }
 
-//   export const getTasksById = (req: Request, res: Response) => {
-//     const id = Number(req.params.id);
-//     if (
-//       typeof req.body.title !== 'string' ||
-//       req.body.title.trim() === '' ||
-//       typeof req.body.done !== 'boolean'
-//     ) {
-//       res.status(400).json({
-//         error: 'Title must be a non-empty string and done must be a boolean.',
-//       });
-//       return;
-//     }
-//     const task = tasks.find((task) => task.id === id);
+  const task = tasksRepository.updateTasksById(id, title, done);
 
-//     if (!task) {
-//       res.status(404).json({
-//         error: `Task ${id} not found`,
-//       });
-//       return;
-//     }
-//     task.title = req.body.title;
-//     task.done = req.body.done;
-//     res.status(200).json(task);
-//   };
+  res.status(200).json({
+    task,
+  });
+};
 
-//   export const getTasksById = (req: Request, res: Response) => {
-//     const id = Number(req.params.id);
-//     const index = tasks.findIndex((task) => task.id === id);
-
-//     if (index === -1) {
-//       res.status(404).json({
-//         error: `Task ${id} not found`,
-//       });
-//       return;
-//     }
-//     const deletedTask = tasks.splice(index, 1)[0];
-//     res.status(200).json({
-//       message: 'Task deleted successfully',
-//     });
-//   };
-// };
+export const deleteTasksById = (req: Request, res: Response) => {
+  const id: number = Number(req.params.id);
+  const deleteTask = tasksRepository.deleteTasksById(id);
+  res.status(200).json('deleted successfully');
+};
