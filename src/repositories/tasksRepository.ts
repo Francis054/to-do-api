@@ -12,4 +12,14 @@ export const getTasksById = (id: number): Task | undefined => {
   return task.get(id) as Task | undefined;
 };
 
+export const createTask = (title: string, done: boolean) => {
+  const newTask = db.prepare('INSERT INTO tasks (title, done) VALUES (?,?)');
 
+  const result = newTask.run(title, done ? 1 : 0);
+
+  return {
+    id: result.lastInsertRowid,
+    title,
+    done,
+  };
+};

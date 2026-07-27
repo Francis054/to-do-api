@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import * as tasksRepository from '../repositories/tasksRepository.js'
+import * as tasksRepository from '../repositories/tasksRepository.js';
 
 export const checkVersion = (req: Request, res: Response): void => {
   res.status(200).json({
@@ -16,24 +16,37 @@ export const checkStatus = (req: Request, res: Response): void => {
 };
 
 export const getTasks = (req: Request, res: Response): void => {
-  const tasks = tasksRepository.getTasks()
+  const tasks = tasksRepository.getTasks();
   res.status(200).json({
     tasks,
   });
-}
-  
-export const getTasksById = (req: Request, res: Response) => {
-    const id: number = Number(req.params.id);
-    const task = tasksRepository.getTasksById(id)
+};
 
-    if (!task) {
-      res.status(404).json({
-        error: `Task ${id} not found`,
-      });
-      return;
-    }
-    res.status(200).json(task);
-  };
+export const getTasksById = (req: Request, res: Response) => {
+  const id: number = Number(req.params.id);
+  const task = tasksRepository.getTasksById(id);
+
+  if (!task) {
+    res.status(404).json({
+      error: `Task ${id} not found`,
+    });
+    return;
+  }
+  res.status(200).json(task);
+};
+
+export const createTask = (req: Request, res: Response) => {
+  const { title, done } = req.body;
+
+  if (title == '' || done == '') {
+    return res.status(400).json('Title and Done is required');
+  }
+
+  const task = tasksRepository.createTask(title, done);
+  res.status(201).json({
+    task,
+  });
+};
 
 //   export const createTasksById = (req: Request, res: Response) => {
 //     const title: string = req.body.title;
