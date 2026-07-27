@@ -1,7 +1,17 @@
 import app from './src/app';
 
-const PORT: number = 3000;
+import {
+  createTasksTable,
+  seedTasks,
+} from './src/repositories/tasksRepository';
 
-app.listen(PORT, (): void => {
-  console.log(`Server running on port ${PORT}`);
-});
+async function startServer() {
+  await createTasksTable();
+  await seedTasks();
+  const port = process.env.PORT;
+  app.listen(port, () => {
+    console.log(`Server running on ${port}`);
+  });
+}
+
+startServer();

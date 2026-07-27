@@ -1,4 +1,45 @@
-import db, { type Task } from './db.js';
+
+
+import { pool } from '../database/postgres.js';
+
+type Task = {
+  id: number;
+  title: string;
+  done: number;
+};
+
+export async function createTasksTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS tasks (
+      id SERIAL PRIMARY KEY,
+      title TEXT NOT NULL,
+      done BOOLEAN DEFAULT false
+    );
+  `);
+}
+
+
+export async function seedTasks() {
+
+  const result = await pool.query(
+    'SELECT COUNT(*) FROM tasks'
+  );
+
+  const count = Number(result.rows[0].count);
+
+  if (count === 0) {
+
+    await pool.query(`
+      INSERT INTO tasks (title, done)
+      VALUES
+      ('Learn Docker', false),
+      ('Connect PostgreSQL', false),
+      ('Build API', false);
+    `);
+
+  }
+}
+
 
 export const getTasks = (): Task[] => {
   const allTask = db.prepare('SELECT * FROM tasks');
