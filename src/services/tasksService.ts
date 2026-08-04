@@ -35,7 +35,6 @@ export const getTasksById = async (
     });
     return;
   }
-
   const task = await tasksRepository.getTasksById(id);
 
   if (!task) {
@@ -44,7 +43,6 @@ export const getTasksById = async (
     });
     return;
   }
-
   res.status(200).json(task);
 };
 
