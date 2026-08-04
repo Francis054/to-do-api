@@ -1,9 +1,9 @@
-import app from './src/app';
+import app from './app.js';
 
 import {
   createTasksTable,
   seedTasks,
-} from './src/repositories/tasksRepository';
+} from './repositories/tasksRepository.js';
 
 async function startServer() {
   await createTasksTable();
