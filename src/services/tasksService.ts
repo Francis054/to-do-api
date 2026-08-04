@@ -15,16 +15,28 @@ export const checkStatus = (req: Request, res: Response): void => {
   });
 };
 
-export const getTasks = (req: Request, res: Response): void => {
-  const tasks = tasksRepository.getTasks();
+export const getTasks = async (req: Request, res: Response): Promise<void> => {
+  const tasks = await tasksRepository.getTasks();
+
   res.status(200).json({
     tasks,
   });
 };
 
-export const getTasksById = (req: Request, res: Response) => {
-  const id: number = Number(req.params.id);
-  const task = tasksRepository.getTasksById(id);
+export const getTasksById = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const id = Number(req.params.id);
+
+  if (Number.isNaN(id)) {
+    res.status(400).json({
+      error: 'Invalid task id',
+    });
+    return;
+  }
+
+  const task = await tasksRepository.getTasksById(id);
 
   if (!task) {
     res.status(404).json({
@@ -32,46 +44,66 @@ export const getTasksById = (req: Request, res: Response) => {
     });
     return;
   }
+
   res.status(200).json(task);
 };
 
-export const createTask = (req: Request, res: Response) => {
+export const createTask = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   const { title, done } = req.body;
 
-  if (!title || !done) {
+  if (typeof title !== 'string') {
     res.status(400).json({
-      message: 'Title and Done are required',
+      message: 'Title is required',
     });
     return;
   }
 
-  const task = tasksRepository.createTask(title, done);
+  const task = await tasksRepository.createTask(title, done);
+
   res.status(201).json({
     task,
   });
 };
 
-export const updateTasksById = (req: Request, res: Response): void => {
+export const updateTasksById = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
   const id = Number(req.params.id);
 
   const { title, done } = req.body;
 
-  if (!title || !done) {
+  if (typeof title !== 'string') {
     res.status(400).json({
-      message: 'Title and Done are required',
+      message: 'Title is required',
     });
     return;
   }
 
-  const task = tasksRepository.updateTasksById(id, title, done);
+  const task = await tasksRepository.updateTasksById(id, title, done);
 
   res.status(200).json({
     task,
   });
 };
 
-export const deleteTasksById = (req: Request, res: Response) => {
-  const id: number = Number(req.params.id);
-  const deleteTask = tasksRepository.deleteTasksById(id);
-  res.status(200).json('deleted successfully');
+export const deleteTasksById = async (
+  req: Request,
+  res: Response,
+): Promise<void> => {
+  const id = Number(req.params.id);
+
+  if (Number.isNaN(id)) {
+    res.status(400).json({
+      message: 'Invalid task id',
+    });
+    return;
+  }
+
+  await tasksRepository.deleteTasksById(id);
+
+  res.status(204).send();
 };
